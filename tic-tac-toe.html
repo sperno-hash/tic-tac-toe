@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>איקס עיגול</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .status {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            min-height: 2rem;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 120px);
+            grid-template-rows: repeat(3, 120px);
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .cell {
+            background: #0f3460;
+            border: 2px solid #533483;
+            border-radius: 12px;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cell:hover {
+            background: #1a4a7a;
+            transform: scale(1.05);
+        }
+
+        .cell.x {
+            color: #e94560;
+        }
+
+        .cell.o {
+            color: #0db8de;
+        }
+
+        .cell.win {
+            background: #533483;
+            animation: pulse 0.6s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.08); }
+        }
+
+        .btn {
+            padding: 12px 32px;
+            font-size: 1.1rem;
+            background: #e94560;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #c0392b;
+        }
+
+        .score {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .score span {
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: #0f3460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>איקס עיגול</h1>
+        <div class="score">
+            <span class="x">X: <span id="score-x">0</span></span>
+            <span class="o">O: <span id="score-o">0</span></span>
+        </div>
+        <div class="status" id="status">תור של X</div>
+        <div class="board" id="board"></div>
+        <button class="btn" onclick="resetGame()">משחק חדש</button>
+    </div>
+
+    <script>
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let scores = { X: 0, O: 0 };
+
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        const boardEl = document.getElementById('board');
+        const statusEl = document.getElementById('status');
+
+        function createBoard() {
+            boardEl.innerHTML = '';
+            board.forEach((cell, index) => {
+                const cellEl = document.createElement('div');
+                cellEl.classList.add('cell');
+                if (cell) cellEl.classList.add(cell.toLowerCase());
+                cellEl.textContent = cell;
+                cellEl.addEventListener('click', () => handleClick(index));
+                boardEl.appendChild(cellEl);
+            });
+        }
+
+        function handleClick(index) {
+            if (board[index] || !gameActive) return;
+
+            board[index] = currentPlayer;
+            const cells = boardEl.children;
+            cells[index].textContent = currentPlayer;
+            cells[index].classList.add(currentPlayer.toLowerCase());
+
+            const winCombo = checkWin();
+            if (winCombo) {
+                gameActive = false;
+                statusEl.textContent = `${currentPlayer} ניצח!`;
+                scores[currentPlayer]++;
+                document.getElementById(`score-${currentPlayer.toLowerCase()}`).textContent = scores[currentPlayer];
+                winCombo.forEach(i => cells[i].classList.add('win'));
+                return;
+            }
+
+            if (!board.includes('')) {
+                gameActive = false;
+                statusEl.textContent = 'תיקו!';
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            statusEl.textContent = `תור של ${currentPlayer}`;
+        }
+
+        function checkWin() {
+            for (const combo of winConditions) {
+                const [a, b, c] = combo;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return combo;
+                }
+            }
+            return null;
+        }
+
+        function resetGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            statusEl.textContent = 'תור של X';
+            createBoard();
+        }
+
+        createBoard();
+    </script>
+</body>
+</html>
